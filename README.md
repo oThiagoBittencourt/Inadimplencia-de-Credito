@@ -3,6 +3,7 @@
 Projeto desenvolvido para análise comparativa de técnicas de pré-processamento e modelos de aprendizado de máquina aplicados à previsão de inadimplência em cartões de crédito utilizando o dataset **Default of Credit Card Clients**.
 
 [Kaggle Dataset](https://www.kaggle.com/datasets/uciml/default-of-credit-card-clients-dataset)
+
 [Relatório de Planejamento/Resutlados](https://1drv.ms/x/c/fb9381050369e1e9/IQAcv6cw8SPMTIRC-jUJpoR4AUIlBigPYEPMSlBnGzidC2o?e=9h6pmj)
 
 ## 📌 Objetivo
