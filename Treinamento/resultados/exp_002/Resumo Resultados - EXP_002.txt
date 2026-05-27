@@ -1,0 +1,108 @@
+- KNN EXP_002
+
+Melhores hiperparâmetros encontrados:
+{'metric': 'euclidean', 'n_neighbors': 25, 'weights': 'distance'}
+
+Melhor F1 (CV): 0.4558
+
+================ MÉTRICAS ================
+accuracy: 0.8122
+precision: 0.6348
+recall: 0.3549
+f1_score: 0.4553
+roc_auc: 0.7397
+pr_auc: 0.5076
+
+================ CLASSIFICATION REPORT ================
+              precision    recall  f1-score   support
+
+           0       0.84      0.94      0.89      4673
+           1       0.63      0.35      0.46      1327
+
+    accuracy                           0.81      6000
+   macro avg       0.74      0.65      0.67      6000
+weighted avg       0.79      0.81      0.79      6000
+
+-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
+=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+
+- LOGISTIC REGRESSION EXP_002
+
+Melhores hiperparâmetros encontrados:
+{'C': 10, 'penalty': 'l2', 'solver': 'lbfgs'}
+
+Melhor F1 (CV): 0.3714
+
+================ MÉTRICAS ================
+accuracy: 0.8087
+precision: 0.6908
+recall: 0.2442
+f1_score: 0.3608
+roc_auc: 0.7102
+pr_auc: 0.4951
+
+================ CLASSIFICATION REPORT ================
+              precision    recall  f1-score   support
+
+           0       0.82      0.97      0.89      4673
+           1       0.69      0.24      0.36      1327
+
+    accuracy                           0.81      6000
+   macro avg       0.75      0.61      0.62      6000
+weighted avg       0.79      0.81      0.77      6000
+
+-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
+=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+
+- RANDOM FOREST EXP_002
+
+Melhores hiperparâmetros encontrados:
+{'max_depth': 20, 'max_features': 'sqrt', 'min_samples_leaf': 2, 'min_samples_split': 2, 'n_estimators': 100}
+
+Melhor F1 (CV): 0.4782
+
+================ MÉTRICAS ================
+accuracy: 0.8145
+precision: 0.6462
+recall: 0.3564
+f1_score: 0.4594
+roc_auc: 0.7636
+pr_auc: 0.5434
+
+================ CLASSIFICATION REPORT ================
+              precision    recall  f1-score   support
+
+           0       0.84      0.94      0.89      4673
+           1       0.65      0.36      0.46      1327
+
+    accuracy                           0.81      6000
+   macro avg       0.74      0.65      0.67      6000
+weighted avg       0.80      0.81      0.79      6000
+
+-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
+=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+
+- XGBOOST EXP_002
+
+Melhores hiperparâmetros encontrados:
+{'colsample_bytree': 1.0, 'learning_rate': 0.1, 'max_depth': 3, 'n_estimators': 200, 'subsample': 0.8}
+
+Melhor F1 (CV): 0.4801
+
+================ MÉTRICAS ================
+accuracy: 0.8195
+precision: 0.6622
+recall: 0.3753
+f1_score: 0.4791
+roc_auc: 0.7783
+pr_auc: 0.5542
+
+================ CLASSIFICATION REPORT ================
+              precision    recall  f1-score   support
+
+           0       0.84      0.95      0.89      4673
+           1       0.66      0.38      0.48      1327
+
+    accuracy                           0.82      6000
+   macro avg       0.75      0.66      0.68      6000
+weighted avg       0.80      0.82      0.80      6000

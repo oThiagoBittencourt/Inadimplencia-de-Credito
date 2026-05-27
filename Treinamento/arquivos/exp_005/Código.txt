@@ -1,0 +1,259 @@
+# %% [markdown]
+# # 📊 Credit Default Prediction — EXP_005
+#
+# Pipeline com:
+#
+# - StandardScaler
+# - OneHotEncoder
+# - Under Sampling (CNN)
+# - Sem feature engineering
+# - Sem seleção de features
+# - Sem tratamento de outliers
+
+# %% [markdown]
+# ## 0 — Imports e Leitura dos Dados
+
+# %% [code]
+import pandas as pd
+import numpy as np
+import matplotlib.pylab as plt
+import seaborn as sns
+import joblib
+
+from sklearn.model_selection import train_test_split
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.impute import SimpleImputer
+
+from imblearn.under_sampling import CondensedNearestNeighbour
+
+# %% [code]
+plt.style.use("ggplot")
+
+df = pd.read_csv(
+    "/kaggle/input/datasets/organizations/uciml/default-of-credit-card-clients-dataset/UCI_Credit_Card.csv"
+)
+
+# %% [markdown]
+# ## 1 — Entendimento dos Dados
+
+# %% [code]
+pd.set_option("display.max_columns", 50)
+
+print(df.shape)
+
+# %% [code]
+print(df.dtypes)
+
+# %% [code]
+df.describe()
+
+# %% [markdown]
+# ## 2 — Limpeza e Preparação Inicial
+
+# %% [code]
+# Remove identificador sem valor preditivo
+df = df.drop(["ID"], axis=1)
+
+# %% [code]
+# Correção de categorias inconsistentes
+df["EDUCATION"] = df["EDUCATION"].replace([0, 5, 6], 4)
+df["MARRIAGE"] = df["MARRIAGE"].replace(0, 3)
+
+# %% [code]
+# Renomeia PAY_0 para manter sequência lógica
+df = df.rename(columns={"PAY_0": "PAY_1"})
+
+# %% [code]
+# Move target para última coluna
+df["default.payment.next.month"] = df.pop("default.payment.next.month")
+
+# %% [markdown]
+# ## 3 — Análise Exploratória (EDA)
+
+# %% [code]
+df["default.payment.next.month"].value_counts(normalize=True) * 100
+
+# %% [code]
+df["LIMIT_BAL"].plot(
+    kind="hist",
+    bins=50,
+    title="Distribuição do Limite de Crédito"
+)
+
+plt.show()
+
+# %% [markdown]
+# ## 4 — Relações Entre Variáveis
+
+# %% [code]
+df.plot(
+    kind="scatter",
+    x="LIMIT_BAL",
+    y="default.payment.next.month",
+    title="Limite de Crédito vs Inadimplência"
+)
+
+plt.show()
+
+# %% [code]
+df.plot(
+    kind="scatter",
+    x="AGE",
+    y="default.payment.next.month",
+    title="Idade vs Inadimplência"
+)
+
+plt.show()
+
+# %% [code]
+# Amostra para reduzir custo computacional
+sample_df = df.sample(3000, random_state=42)
+
+sns.pairplot(
+    sample_df,
+    vars=["LIMIT_BAL", "AGE"],
+    hue="default.payment.next.month"
+)
+
+plt.show()
+
+# %% [code]
+plt.figure(figsize=(12,8))
+
+sns.heatmap(
+    df.corr(),
+    cmap="coolwarm"
+)
+
+plt.title("Correlação entre variáveis")
+
+plt.show()
+
+# %% [markdown]
+# ## 5 — Separação Treino/Teste
+
+# %% [code]
+X = df.drop("default.payment.next.month", axis=1)
+y = df["default.payment.next.month"]
+
+# %% [code]
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42,
+    stratify=y
+)
+
+# %% [markdown]
+# ## 6 — Pipeline EXP_005
+#
+# Características:
+#
+# - StandardScaler
+# - OneHotEncoding
+# - Under Sampling com CNN
+# - Sem feature engineering
+# - Sem seleção de atributos
+# - Sem PCA
+# - Sem tratamento de outliers
+
+# %% [code]
+cat_cols = ["SEX", "EDUCATION", "MARRIAGE"]
+
+num_cols = [c for c in X.columns if c not in cat_cols]
+
+# %% [code]
+# Pipeline numérico
+# Imputação + StandardScaler
+num_pipe = Pipeline([
+    ("imputer", SimpleImputer(strategy="median")),
+    ("scaler", StandardScaler())
+])
+
+# %% [code]
+# Pipeline categórico
+cat_pipe = Pipeline([
+    ("imputer", SimpleImputer(strategy="most_frequent")),
+    ("ohe", OneHotEncoder(
+        drop="first",
+        handle_unknown="ignore"
+    ))
+])
+
+# %% [code]
+# ColumnTransformer
+preprocessor = ColumnTransformer([
+    ("num", num_pipe, num_cols),
+    ("cat", cat_pipe, cat_cols)
+])
+
+# %% [markdown]
+# ## 7 — Transformação dos Dados
+
+# %% [code]
+X_train_processed = preprocessor.fit_transform(X_train)
+
+X_test_processed = preprocessor.transform(X_test)
+
+# %% [code]
+print(X_train_processed.shape)
+print(X_test_processed.shape)
+
+# %% [markdown]
+# ## 8 — Balanceamento com CNN
+#
+# Aplicado apenas no conjunto de treino
+# para evitar data leakage.
+
+# %% [code]
+cnn = CondensedNearestNeighbour(
+    n_neighbors=3,
+    random_state=42
+)
+
+X_train_processed, y_train = cnn.fit_resample(
+    X_train_processed,
+    y_train
+)
+
+# %% [code]
+print(pd.Series(y_train).value_counts())
+
+# %% [markdown]
+# ## 9 — Visualização de Outliers
+
+# %% [code]
+sns.boxplot(x=df["LIMIT_BAL"])
+
+plt.title("Outliers: Limite de Crédito")
+
+plt.show()
+
+# %% [markdown]
+# ## 10 — Exportação
+
+# %% [code]
+train = pd.DataFrame(X_train_processed)
+
+train["default.payment.next.month"] = y_train.values
+
+# %% [code]
+test = pd.DataFrame(X_test_processed)
+
+test["default.payment.next.month"] = y_test.values
+
+# %% [code]
+train.to_csv("train_processed_exp005.csv", index=False)
+
+test.to_csv("test_processed_exp005.csv", index=False)
+
+# %% [code]
+# Salva pipeline
+joblib.dump(
+    preprocessor,
+    "exp005_preprocessor.pkl"
+)
